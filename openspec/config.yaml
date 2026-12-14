@@ -2,31 +2,32 @@ schema: spec-driven
 
 # Project context (optional)
 # Add only constraints that should guide OpenSpec artifacts and workflows.
-# Include constraints an agent cannot infer by reading the code.
-# Keep general project documentation and discoverable codebase facts out.
-# Example:
-#   context: |
-#     Designs and tasks must cover Windows, macOS, and Linux
-#     Write all artifacts in Spanish
+context: |
+  Project: "Dual N-Back" working memory game (package name react-example, v0.0.0, private, ESM "type":"module"); single app, not a monorepo. Source of truth = app/ (read-only scan target); OpenSpec data lives in openspec/openspec/
+  Stack: React 19.0.1 + react-dom 19.0.1, TypeScript ^7.0.2 (devDep, target ES2022, jsx react-jsx, moduleResolution bundler, isolatedModules, noEmit, allowJs), Vite 8.3.0, Tailwind CSS 4.3.3 (@tailwindcss/vite plugin, @theme tokens in src/index.css), lucide-react ^0.546.0, motion ^12.23.24, express ^4.21.2 (optional server, declared in dependencies), @google/genai ^2.4.0 (Gemini features, needs GEMINI_API_KEY env, optional), dotenv ^17.2.3; Vite template react-ts
+  Structure (flat src/, no FSD layers): App.tsx = core game logic / state machine / trial scheduler — keep logic here, components are presentational only; types/game.ts = all types and constants (NLevel 1|2|3|4, IntervalMs 2500|2000|1500, SessionLength 20|40|60, LetterSetSize 5|9, VoiceType, GamePhase idle|running|stopped|complete, DEFAULT_SETTINGS); utils/nback.ts = generateSequence (~28% match rate per channel), calculateChannelAccuracy (hits/(hits+misses+fa)), Web Speech API speakLetter, localStorage keys dualNBackSettings / dualNBackBestN; components/ = Header, StimulusGrid, ActionBar, ProgressPanel, SettingsDrawer (presentational); main.tsx mount; index.html root-relative script /src/main.tsx
+  Design system: Material 3-informed token set in src/index.css @theme (surface/primary/secondary/error/success roles; font-mono = IBM Plex Mono stats, font-body = Inter, font-headline = Plus Jakarta Sans from Google Fonts in index.html); do not introduce a new palette or fonts
+  Aliases: `@` → app root (tsconfig paths "@/*":["./*"], vite resolve.alias "@" → __dirname); NOT ./src
+  Vite plugins (order matters): react(), tailwindcss(), custom copy-unbundled-src-assets (apply:'build', closeBundle copies src/assets → dist/src/assets; do not remove — root-relative /src/assets/... URLs, e.g. generate_image output, resolve in prod builds)
+  Dev server: npm run dev = vite --port=3000 --host=0.0.0.0 (port/host live in the npm script, not in vite.config.ts); HMR and file watching are driven by DISABLE_HMR env var — do not modify (AI Studio constraint)
+  Testing: none — no vitest/jest, no test files, no __tests__; "lint" = tsc --noEmit; no eslint config in app/ (eslint lives only in the openspec scaffold, not the app); coverage/ in .gitignore is unused
+  Scripts: dev / build (vite build) / preview / clean (rm -rf dist server.js) / lint (tsc --noEmit)
+  Quirks (repo-confirmed, do not "fix"): vite and @vitejs/plugin-react are declared in dependencies, not devDependencies; tsconfig has experimentalDecorators:true and useDefineForClassFields:false
+  Env: only GEMINI_API_KEY and APP_URL in .env.example (injected by AI Studio at runtime); no VITE_* variables used anywhere in src/; .env* gitignored except .env.example
+  MVP scope (openspec/openspec/plan.md): build sequence round-core → N-level → session-flow → score-feedback → settings-persist → stats-history; out of scope for MVP: audio beyond a single tone, N>3 at initial launch, animations/polish, server-side integration/auth/data export
+  Artifact language: Russian; keep technical terms (N-Back, localStorage, Vite, Tailwind, generateSequence, …) in English
+  N/A: app/design/ (documented in README) does not exist; no .github/workflows CI; no docs/; no AGENTS.md/CLAUDE.md; no package-lock.json in app/; openspec/specs/ and openspec/changes/ are empty (.gitkeep only)
 
 # Per-artifact rules (optional)
-# Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always state what is out of scope
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
-
-# Per-operation guidance (optional)
-# Add advisory guidance for how apply and archive work should be conducted.
-# This is separate from artifact rules above.
-# Example:
-#   operations:
-#     apply:
-#       guidance:
-#         - Keep test summaries concise
-#     archive:
-#       guidance:
-#         - Summarize the archive outcome before finishing
+# Keys must match artifact IDs of the active schema (spec-driven): proposal, specs, design, tasks.
+rules:
+  proposal:
+    - State explicitly what is out of MVP scope (audio beyond a single tone, N>3 at launch, animations/polish, server-side integration/auth/data export), per openspec/openspec/plan.md
+  specs:
+    - Reference types and constants from src/types/game.ts by name (NLevel, IntervalMs, SessionLength, LetterSetSize, GamePhase); do not redefine them in specs
+    - Specify accuracy as hits/(hits+misses+fa) and the >=80% both-channels block-clear threshold from README
+  design:
+    - Reuse the existing token set from src/index.css @theme (surface/primary/secondary/error/success, font-mono/font-body/font-headline); do not introduce a new palette or fonts
+  tasks:
+    - One task = one file or component; do not move game logic from App.tsx into components/ (components are presentational only)
+    - Any task adding files to src/assets must keep the copy-unbundled-src-assets Vite plugin (copies src/assets to dist/src/assets on build) or update it deliberately
