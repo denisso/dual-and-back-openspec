@@ -1,13 +1,14 @@
-# OpenSpec workspace: Dual N-Back
+# dual-and-back-openspec
 
-This repository is an **OpenSpec spec-driven workspace** scaffolded on the React + TypeScript + Vite template. It does not contain the application itself — it is the *planning/spec layer* that describes and governs the sibling `app/` project, a **Dual N-Back** working-memory training game.
+This repository is an **OpenSpec spec-driven workspace** scaffold. It is not the
+application itself — it is the *planning/spec layer* that describes and governs
+a project, holding the OpenSpec workspace data (`config.yaml`, `specs/`,
+`changes/`) on top of a stock React + TypeScript + Vite shell.
 
-The two directories play distinct roles:
-
-- **`app/`** — the source of truth (read-only scan target). The actual Dual N-Back game: React 19 + TypeScript 7 + Vite 8 + Tailwind CSS 4, with optional Gemini (`@google/genai`) and Express server support. Its own `app/README.md` documents the game in detail.
-- **`openspec/openspec/`** — the OpenSpec workspace data: `config.yaml` (project context + per-artifact rules), `specs/` (current behavior), and `changes/` (planned changes, archived under `changes/archive/`).
-
-The `src/`, `public/`, `index.html`, and `package.json` at the root of this repo are the **stock Vite "Get started" scaffold** (a counter demo) left over from `openspec init`. They are not the Dual N-Back app; treat them as the dev/hosting shell, not the product.
+The root `src/`, `public/`, `index.html`, and `package.json` are the default
+Vite "Get started" scaffold (a counter demo) left over from `openspec init`.
+They are a dev/hosting shell, not the product. The OpenSpec workspace data lives
+in the nested `openspec/` directory.
 
 ## Quick Start
 
@@ -19,7 +20,8 @@ npm install
 npm run dev
 ```
 
-The OpenSpec workspace itself is driven by the `openspec` CLI (not part of this scaffold's `package.json`). Typical flow:
+The OpenSpec workspace is driven by the `openspec` CLI (not part of this
+scaffold's `package.json`). Typical flow:
 
 ```bash
 openspec list            # show workspace / active changes
@@ -31,88 +33,96 @@ openspec archive <name>  # merge specs and move the change to archive/
 ## Repository Layout
 
 ```
-dual-and-back-stitch-main/
-├── app/                       # Dual N-Back game (source of truth, read-only)
-│   ├── src/                   # App.tsx (game logic/state machine), types/game.ts,
-│   │                          # utils/nback.ts, components/ (presentational only)
-│   ├── index.html             # root entry; Google Fonts (IBM Plex Mono, Inter,
-│   │                          # Plus Jakarta Sans), root-relative /src/main.tsx
-│   ├── metadata.json          # app metadata + Gemini capability flag
-│   ├── vite.config.ts         # Vite + Tailwind + copy-unbundled-src-assets plugin
-│   └── ... 
-├── openspec/                  # this repo: OpenSpec workspace scaffold (React+Vite shell)
-│   ├── src/                   # stock Vite demo app (counter), not the product
-│   └── openspec/              # OpenSpec workspace data
-│       ├── config.yaml        # project context + per-artifact rules
-│       ├── specs/             # current behavior (empty .gitkeep)
-│       └── changes/           # planned changes
-│           └── archive/       # archived (merged) changes
-│           └── dual-and-back-openspec/  # worktree for the active change
+openspec/                    # this repo: OpenSpec workspace scaffold (React+Vite shell)
+├── src/                     # stock Vite demo app (counter), not the product
+│   ├── assets/              # hero.png, react.svg, vite.svg
+│   ├── App.tsx / App.css    # counter demo
+│   ├── index.css            # scaffold styles
+│   └── main.tsx             # mount point
+├── public/                  # favicon.svg, icons.svg
+├── openspec/                # OpenSpec workspace data
+│   ├── config.yaml          # project context + per-artifact rules
+│   ├── specs/               # current behavior (active specs)
+│   │   └── domain-model/    # active spec: existing app data model
+│   └── changes/             # planned changes
+│       └── archive/         # archived (merged) changes
+│           └── 2026-12-16-domain-model/  # archived change (proposal, design, specs, tasks)
+├── index.html               # scaffold entry
+├── vite.config.ts           # Vite config (react plugin only)
+├── eslint.config.js         # ESLint 10 + typescript-eslint (lives here, not in the app)
+├── tsconfig.json            # TypeScript ~6.0 (references .app/.node configs)
+├── package.json             # "vite-project", private; dependencies: react 19, react-dom 19
+└── package-lock.json
 ```
 
-## The App It Describes: Dual N-Back
+## OpenSpec Workspace
 
-A focused working-memory training game. You track two simultaneous streams — a **visual position** on a 3×3 grid and a **spoken letter** — and signal when either matches the stimulus from *N* steps back.
+### `openspec/config.yaml`
 
-- Configurable N-level: 1-back through 4-back.
-- Adjustable stimulus pacing: 2.5 s / 2.0 s / 1.5 s per trial.
-- Spoken audio cues via the Web Speech API (female/male voice).
-- Optional visual hints for the position channel.
-- Two letter sets: compact 5-letter (A, B, C, G, K) or expanded 9-letter.
-- Session length: 20 / 40 / 60 trials per block.
-- Block summary: accuracy tracked separately per channel; a block is "cleared" when both channels reach ≥ 80 %.
-- Best cleared N-level persisted in `localStorage` (`dualNBackBestN`); settings under `dualNBackSettings`.
+Project context and per-artifact rules that guide every OpenSpec artifact
+(`proposal`, `specs`, `design`, `tasks`). It records the scanned project
+context (a single app, not a monorepo; source of truth is the app's `src/`,
+flat structure with `App.tsx` holding the core logic and `components/`
+presentational only), the design-system token set to reuse, Vite plugin order,
+dev-server constraints, MVP scope, and the artifact language (Russian, with
+technical terms kept in English). The per-artifact rules constrain specs to
+reference existing types/constants by name, designs to reuse existing tokens,
+and tasks to one file/component each.
 
-### Keyboard Controls
+### `openspec/specs/`
 
-| Key        | Action                      |
-|------------|-----------------------------|
-| **A**      | Mark position match         |
-| **L**      | Mark sound match            |
-| **Escape** | Close settings / progress panel |
+Current (active) behavior. Currently holds one spec:
+
+- **`domain-model`** — documents the existing app data model: `GameSettings`
+  defaults (`audioEnabled: true`, `visualHints: false`, `letterSetSize: 5`,
+  `voiceType: female`, `sessionLength: 20`), `NLevel` default `2`,
+  `IntervalMs` default `2000`, `bestClearedN` default `1`, the 5- and 9-letter
+  pools, partial-JSON merge of stored settings against defaults on a per-field
+  basis, the `CellFeedback` shape (`index`, `kind` of `hit`/`miss`) cleared
+  after 220 ms, the >= 80 % both-channels block-clear threshold, and the
+  `dualNBackSettings` / `dualNBackBestN` localStorage keys.
+
+### `openspec/changes/archive/`
+
+Merged changes. `2026-12-16-domain-model` contains the archived
+`proposal.md`, `design.md`, `tasks.md`, `.openspec.yaml`, and the
+`specs/domain-model/spec.md` that was promoted into `openspec/specs/`.
+`openspec/specs/` and `openspec/changes/` root are otherwise empty (`.gitkeep`).
 
 ## Scaffold Tech Stack
 
 This shell is the default Vite React template:
 
-- **[React](https://react.dev) 19** — UI framework
-- **[TypeScript](https://www.typescriptlang.org)** ~6.0 — type safety
-- **[Vite](https://vitejs.dev) 8** — build tool and dev server
-- **[ESLint](https://eslint.org) 10** + **typescript-eslint** — linting (`eslint.config.js` lives here, not in `app/`)
-
-The `app/` it describes additionally uses Tailwind CSS 4, lucide-react, motion, Express (optional), and `@google/genai` (Gemini, gated on `GEMINI_API_KEY`).
+- **[React](https://react.dev) 19.3.1** — UI framework
+- **[TypeScript](https://www.typescriptlang.org)** ~6.0.3 — type safety
+- **[Vite](https://vitejs.dev) 8.4.0** — build tool and dev server
+- **[ESLint](https://eslint.org) 10.15.0** + **typescript-eslint 8.73.0** +
+  **eslint-plugin-react-hooks / react-refresh** — linting (`eslint.config.js`
+  lives here)
 
 ## Scripts
 
-| Script          | Description                              |
-|-----------------|------------------------------------------|
-| `npm run dev`   | Start the Vite dev server                |
-| `npm run build` | Type-check (`tsc -b`) then `vite build`  |
-| `npm run preview`| Preview the production build locally    |
-| `npm run lint`  | Run ESLint over the project              |
-
-## OpenSpec Configuration (`openspec/openspec/config.yaml`)
-
-Key constraints baked into the workspace (do not drift from them without updating config.yaml):
-
-- **Artifact language:** Russian; keep technical terms (`N-Back`, `localStorage`, `Vite`, `generateSequence`, …) in English.
-- **One task = one file/component.** Game logic stays in `App.tsx`; `components/` are presentational only.
-- **Specs** reference types/constants from `src/types/game.ts` by name (`NLevel`, `IntervalMs`, `SessionLength`, `LetterSetSize`, `GamePhase`); accuracy is `hits/(hits+misses+fa)` with the ≥80 % both-channels block-clear threshold.
-- **Design** reuses the existing Material 3-informed token set in `src/index.css` `@theme` (`surface/primary/secondary/error/success`, `font-mono/font-body/font-headline`) — no new palette or fonts.
-- **Vite plugin order matters**: `react()`, `tailwindcss()`, then the custom `copy-unbundled-src-assets` plugin (copies `src/assets/` → `dist/src/assets` on build; required for root-relative `/src/assets/...` URLs in production).
-- **Dev server** port/host live in the npm script (`vite --port=3000 --host=0.0.0.0`); HMR is driven by the `DISABLE_HMR` env var (AI Studio constraint) — do not modify.
-- **MVP scope** (from `plan.md`): sequence round-core → N-level → session-flow → score-feedback → settings-persist → stats-history. Out of scope: audio beyond a single tone, N>3 at initial launch, animations/polish, server-side integration/auth/data export.
+| Script           | Description                              |
+|------------------|------------------------------------------|
+| `npm run dev`    | Start the Vite dev server                |
+| `npm run build`  | Type-check (`tsc -b`) then `vite build`  |
+| `npm run preview`| Preview the production build locally     |
+| `npm run lint`   | Run ESLint over the project              |
 
 ## Notes
 
-- `app/design/` (referenced in the app README) does not exist in this snapshot.
+- This is the spec/planning layer, not the runtime product. The counter demo in
+  `src/` is the stock Vite scaffold and can be replaced or ignored.
+- Testing: none — no vitest/jest, no `__tests__`. `npm run lint` here is
+  ESLint.
+- `vite` and `@vitejs/plugin-react` are declared in `dependencies` (not
+  `devDependencies`) — a repo-confirmed quirk, not a bug to fix.
 - No `.github/workflows` CI, no `docs/`, no `AGENTS.md`/`CLAUDE.md`.
-- Testing: none — no vitest/jest, no `__tests__`. `lint` here is ESLint; in `app/` `lint` is `tsc --noEmit`.
-- `vite` and `@vitejs/plugin-react` are declared in `dependencies` (not `devDependencies`) in both package manifests — a repo-confirmed quirk, not a bug to fix.
 
 ## Expanding the ESLint configuration
 
-If you are developing this as a production application, update `eslint.config.js` to enable type-aware lint rules:
+If you are developing this as a production application, update
+`eslint.config.js` to enable type-aware lint rules:
 
 ```js
 export default defineConfig([
