@@ -15,7 +15,7 @@ context: |
   Quirks (repo-confirmed, do not "fix"): vite and @vitejs/plugin-react are declared in dependencies, not devDependencies; tsconfig has experimentalDecorators:true and useDefineForClassFields:false
   Env: only GEMINI_API_KEY and APP_URL in .env.example (injected by AI Studio at runtime); no VITE_* variables used anywhere in src/; .env* gitignored except .env.example
   MVP scope (openspec/openspec/plan.md): build sequence round-core → N-level → session-flow → score-feedback → settings-persist → stats-history; out of scope for MVP: audio beyond a single tone, N>3 at initial launch, animations/polish, server-side integration/auth/data export
-  Artifact language: Russian; keep technical terms (N-Back, localStorage, Vite, Tailwind, generateSequence, …) in English
+  Artifact language:  English
   N/A: app/design/ (documented in README) does not exist; no .github/workflows CI; no docs/; no AGENTS.md/CLAUDE.md; no package-lock.json in app/; openspec/specs/ and openspec/changes/ are empty (.gitkeep only)
 
 # Per-artifact rules (optional)
