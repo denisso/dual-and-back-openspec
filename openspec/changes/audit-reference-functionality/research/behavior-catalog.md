@@ -52,7 +52,11 @@ No transition: idle → stopped (user cannot stop when idle).
     28% chance `letter = seq[i - nLevel].letter`.
 - Returns `TrialItem[]` of length `sessionLength`.
 
-**Verified**: 28% match rate per channel, independent per channel.
+**Verified**: 28% independent match rate per channel (position and letter are
+decided by two independent `Math.random() < 0.28` checks at `nback.ts:30-31`).
+The joint probability that both channels match on the same trial is ~7.8%
+(0.28 × 0.28). Earlier shorter phrasings ("28% match rate") are imprecise;
+the per-channel independent rate is 28%.
 
 ## 4. N-Back Matching Rules
 
@@ -76,7 +80,11 @@ No transition: idle → stopped (user cannot stop when idle).
 
 **Edge case**: When `audioEnabled` is false, the entire sound-channel
 evaluation block is skipped (`App.tsx:158`). Sound stats remain 0/0/0,
-and `calculateChannelAccuracy` returns 100 (because total=0 → returns 100).
+and `calculateChannelAccuracy` returns 100 (because total=0 → returns
+100). Note: `finishBlock` does NOT use that 100 for the sound channel —
+it explicitly sets `sndPct = 0` when audio is off (`App.tsx:113`), so the
+block-clear path sees 0, not 100. The UI shows "Muted" (not a number)
+in `ProgressPanel.tsx:80`.
 
 ## 6. Accuracy Calculation
 
@@ -203,7 +211,7 @@ Storage key: `dualNBackSettings` (`nback.ts:15`).
 | localStorage keys as specified | **Fact** — `nback.ts:14-15` |
 | Settings auto-saved on change | **Fact** — `App.tsx:72-75` |
 | Sound channel skipped when audio off | **Fact** — `App.tsx:158` |
-| `design/` directory exists | **Assumption** (README) — **False**, directory absent |
+| `design/` directory exists | **Fact** — exists at `dual-and-back-stitch/design/` with `Dual_N-Back_Game.html` (functional vanilla-JS prototype, 49,921 bytes) and `prompt.txt`. The prototype's game logic is a strict behavioural subset of the React `src/` (same 28%/45%/240ms/80% constants; omits Escape, modifier-suppression, voice regex, settings persistence). Corroborating artifact only; excluded from the functional baseline. Corrected in the audit-closure pass (was previously recorded as absent). |
 | App uses StrictMode | **False** — `main.tsx` renders `<App />` without StrictMode |
 | `motion` library is used | **False** — in package.json but no imports |
 | `express` is used | **False** — in package.json but no imports |

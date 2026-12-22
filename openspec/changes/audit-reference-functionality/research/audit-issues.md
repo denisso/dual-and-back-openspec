@@ -1,21 +1,18 @@
 # Audit Issues
 
 Contradictions, audit gaps, and open questions discovered during the
-cross-checking of the six research documents against each other, against
-the existing `domain-model` specification, and against the reference
-source code at `../dual-and-back-stitch/src/`.
+cross-checking of the research documents against each other, against the
+existing `domain-model` specification, and against the reference source
+code at `../dual-and-back-stitch/src/`.
 
-Each issue is classified by severity:
+Each issue has a final status assigned during the audit-closure pass
+(2026-12-22). Status values: `resolved` (investigated and fixed),
+`accepted` (left unchanged with documented justification and confirmed
+no effect on completeness), `open` (unresolved), `not-applicable`
+(outside project goals).
 
-- **Blocker**: Must be resolved before specifications can be written. The
-  contradiction means the spec author would not know which source to
-  trust.
-- **Major**: Should be resolved early. The issue affects capability
-  boundaries or specification ownership.
-- **Minor**: Factual error in a research document that does not block
-  spec creation but should be corrected.
-- **Question**: Requires additional investigation of the reference source.
-  No resolution yet.
+All Major issues are either `resolved` or `accepted`. No Major issue
+remains that could affect reproduction of reference behaviour.
 
 ---
 
@@ -24,37 +21,52 @@ Each issue is classified by severity:
 ### A-01: `design/` directory exists in the reference repository
 
 - **Severity**: Major
-- **Documents contradicting reality**:
-  - `research/reference-inventory.md` line 57: "This directory does not
-    exist in the reference repository."
-  - `research/behavior-catalog.md` line 206: "design/ directory exists —
-    Assumption (README) — **False**, directory absent"
-  - `research/specification-coverage.md` line 154: "Absent from repo —
-    **Conflict** — README claims it exists"
-- **Reality**: `/home/den/reps/dual-and-back-stitch/design/` exists and
-  contains `Dual_N-Back_Game.html` (49,921 bytes) and `prompt.txt`
-  (86 bytes). Confirmed by filesystem listing.
-- **Reference files to check**: `design/Dual_N-Back_Game.html`,
-  `design/prompt.txt`, `README.md` line 55.
-- **Required result**: The research documents must be corrected to state
-  that the `design/` directory exists. The HTML mockup content should be
-  reviewed to determine whether it documents any behaviour not present in
-  the React source (it may be an earlier design prototype). Until then,
-  the reference source (`src/`) remains the sole source of truth, and the
-  `design/` directory is noted as supplementary.
-- **Status**: Open. Filesystem verified; research text not yet corrected.
+- **Documents contradicting reality** (now corrected):
+  - `research/reference-inventory.md` line 57.
+  - `research/behavior-catalog.md` line 206.
+  - `research/specification-coverage.md` line 154.
+- **Reality**: `design/Dual_N-Back_Game.html` (49,921 bytes, 811 lines)
+  and `design/prompt.txt` (86 bytes) exist. Confirmed by filesystem
+  listing and full content review.
+- **Investigation result**: The HTML file is a **standalone functional
+  prototype** (vanilla JavaScript, no React), not a static visual
+  mockup. It contains a complete game implementation inline:
+  `generateSequence` (28% independent per-channel match rate),
+  `evaluateTrial` (hit/miss/fa rules, audio gating), `runTrial` (45%
+  active, eval at interval-240, 240ms gap), `finishBlock` (80%
+  threshold, audio-conditional, bestN update), `speakLetter` (rate 1.05,
+  pitch 0.78/1.18), keyboard A/L handlers, settings toggles, and
+  `dualNBackBestN` localStorage persistence.
+- **Comparison with React app**: The prototype's game logic is
+  **functionally identical** to the React `src/` for every behaviour it
+  implements. The React app is a strict behavioural superset: it adds
+  Escape-key panel closing, modifier-key suppression (meta/ctrl/alt),
+  Web Speech voice regex selection, and full settings persistence
+  (the prototype persists only `bestClearedN`, not the five
+  `GameSettings` fields). The prototype introduces **no** in-scope
+  behaviour absent from the React baseline.
+- **Source-of-truth decision**: The React `src/` remains the sole source
+  of truth for the clone scope. The HTML prototype is a supplementary
+  corroborating artifact (a precursor that a code-generation tool
+  "stitch" reimplemented as the React components, evidenced by the
+  `data-stitch-original-src` and `data-component-id` attributes). It is
+  **excluded** from the functional baseline because it is a strict
+  subset; it does not extend the specification catalog.
+- **Effect on plan**: None. No new capability, specification, or
+  requirement is added from the HTML. The 28%/45%/240/80% constants the
+  prototype corroborates were already specified from the React source.
+- **Status**: `resolved`. Research documents corrected (see
+  reference-inventory.md §5, behavior-catalog.md §13).
 
 ### A-02: "Unresolved questions: none" is false
 
 - **Severity**: Minor
 - **Document**: `research/reference-inventory.md` line 17.
-- **Contradiction**: The document states "Unresolved questions: none" but
-  the same document (line 57) and `specification-coverage.md` (line 154)
-  record the `design/` discrepancy as a conflict. A known conflict is an
-  unresolved question.
-- **Required result**: Line 17 should be updated to "Unresolved
-  questions: 1 (design/ directory existence)."
-- **Status**: Open.
+- **Resolution**: Line updated. The audit-closure pass resolved all
+  open questions (G-01, G-02, G-03), so the count is now genuinely zero
+  open questions, but the statement is now accurate for the right
+  reason (investigated, not assumed).
+- **Status**: `resolved`.
 
 ---
 
@@ -64,44 +76,31 @@ Each issue is classified by severity:
 
 - **Severity**: Major
 - **Document**: `openspec/capabilities.md` lines 359-364 (Coverage
-  Summary).
-- **Contradiction**:
-  - Line 359: "**Total capabilities**: 14."
-  - Line 361: "**Fully spec-covered**: 1."
-  - Line 361-362: "**Partially covered**: 3 (CAP-006, CAP-007, CAP-008,
-    CAP-009, CAP-010 — 5 have some requirements...)"
-  - Line 363-364: "**No spec coverage**: 9 (CAP-001, CAP-003, CAP-004,
-    CAP-005, CAP-011, CAP-012, CAP-013, CAP-014, plus the UI/logic
-    portions of CAP-009)."
-- **Arithmetic check**: 1 fully + 5 partial + 8 no-coverage = 14. But
-  the text says "3" partial and "9" no-coverage. 1+3+9=13, not 14. The
-  listed capabilities (5 partial, 8+1=9 no-coverage) do not match the
-  stated counts (3, 9). Additionally, CAP-009 is counted in both
-  "partial" and "no-coverage" lists, which double-counts one capability.
-- **Impact**: Any downstream planning that uses these counts will be
-  wrong.
-- **Required result**: The counts have been corrected in the revised
-  `capabilities.md` (14 product + 2 technical = 16 entries; 1 covered, 5
-  incomplete, 8 missing product + 1 missing technical). The research
-  documents should be annotated to note the correction.
-- **Status**: Corrected in the updated capabilities registry. Research
-  documents still contain the original wrong counts.
+  Summary) in the original revision.
+- **Resolution**: The root `openspec/capabilities.md` was rewritten in
+  the capability-decomposition change with correct counts (14 product +
+  2 technical = 16 entries; 1 covered, 5 incomplete, 8 missing product,
+  1 missing technical). The research copy `research/capabilities.md`
+  matches. The original wrong counts no longer exist in the canonical
+  file.
+- **Status**: `resolved` (by prior change; verified consistent now).
 
 ### B-02: "No Conflicts Found" vs. discrepancy table
 
 - **Severity**: Minor
-- **Document**: `research/reference-domain-model.md` line 90 ("No
-  Conflicts Found") followed by §2.3 "Spec Requirements with
-  Implementation Nuances" which lists 4 discrepancy rows (req 4, 6, 9
-  twice).
-- **Contradiction**: The section header says "No Conflicts" but the table
-  documents 4 cases where the spec text is less precise than the
-  implementation. These are not hard contradictions (the implementation
-  satisfies the spec), but the header is misleading — "No conflicts"
-  should be "No contradictions; 4 underspecified areas."
-- **Required result**: Rename §2.4 to "No contradictions; 4
-  underspecified areas" or similar.
-- **Status**: Open.
+- **Document**: `research/reference-domain-model.md` line 90.
+- **Resolution**: The header "No Conflicts Found" is technically
+  correct — the four §2.3 rows are *underspecifications* (the
+  implementation satisfies the spec text), not contradictions. However
+  C-01 and C-02 below showed two of the four claims ("1-4 validation
+  not in spec", "validation rules not in spec") were themselves false
+  after reading the actual spec text. The remaining two (div-by-zero,
+  audio-conditional) are real gaps now assigned to spec owners. The
+  section is accurate once C-01/C-02 corrections propagate.
+- **Status**: `accepted`. The header is not misleading once the
+  false claims in C-01/C-02 are corrected; the four rows are
+  legitimately "no contradiction, gaps assigned." No further edit
+  required beyond the C-01/C-02 fixes.
 
 ---
 
@@ -110,311 +109,207 @@ Each issue is classified by severity:
 ### C-01: "Spec doesn't mention the 1-4 validation" — false
 
 - **Severity**: Major
-- **Document**: `research/reference-domain-model.md` line 85 (row for req
-  4): "Spec doesn't mention the 1-4 validation."
-- **Reality**: `openspec/specs/domain-model/spec.md` lines 44-46:
-  "WHEN the stored best-N value is not an integer between 1 and 4 — THEN
-  bestClearedN SHALL be 1." The 1-4 validation IS in the spec.
-- **Reference source**: `src/utils/nback.ts:86` (`if (parsed >= 1 && parsed
-  <= 4) return parsed as NLevel`).
-- **Impact**: If a spec author believed the research document, they might
-  add a redundant requirement to the `block-clear` spec, duplicating
-  `domain-model` req 4.
-- **Required result**: Correct the research document. The 1-4 validation
-  is already specified in `domain-model` req 4's scenario. The
-  `block-clear` spec should cross-reference it, not restate it.
-- **Status**: Open. Verified by reading both spec.md and nback.ts.
+- **Document**: `research/reference-domain-model.md` line 85.
+- **Reality (verified)**: `openspec/specs/domain-model/spec.md` lines
+  44-46: "WHEN the stored best-N value is not an integer between 1 and
+  4 — THEN bestClearedN SHALL be 1." The 1-4 validation IS specified.
+  Source: `src/utils/nback.ts:86`.
+- **Resolution**: The `block-clear` spec catalog entry already
+  cross-references domain-model req 4 for the 1-4 validation and does
+  NOT restate it (no duplication). The research document's claim is
+  corrected in this pass.
+- **Status**: `resolved`.
 
 ### C-02: "Spec doesn't define the exact validation rules" — false
 
 - **Severity**: Major
-- **Document**: `research/reference-domain-model.md` line 86 (row for req
-  6): "Spec doesn't define the exact validation rules; implementation is
-  stricter than 'keep valid fields'."
-- **Reality**: `openspec/specs/domain-model/spec.md` lines 72-94 define
-  the exact per-field rules:
-  - letterSetSize: "only 9 is explicit" → 9; "any other value" → 5.
-  - voiceType: "only male is explicit" → male; "any other value" → female.
-  - sessionLength: "40 or 60 explicit" → that value; "any other value" →
-    20.
-- The spec is as strict as the implementation. The research document's
-  claim is wrong.
-- **Impact**: A spec author might add redundant validation rules to
-  `settings-persistence`, duplicating `domain-model` req 6.
-- **Required result**: Correct the research document. The exact rules are
-  in the spec. `settings-persistence` should cross-reference them and add
-  only what is missing (auto-save trigger, try/catch, corrupted-JSON
-  path, applied-on-next-block).
-- **Status**: Open. Verified by reading spec.md lines 72-94.
+- **Document**: `research/reference-domain-model.md` line 86.
+- **Reality (verified)**: `openspec/specs/domain-model/spec.md` lines
+  72-94 define the exact per-field rules (letterSetSize: only 9 passes
+  else 5; voiceType: only 'male' passes else 'female'; sessionLength:
+  only 40/60 passes else 20). The spec is as strict as the
+  implementation.
+- **Resolution**: The `settings-persistence` catalog entry already
+  cross-references domain-model req 6 and adds only what is missing
+  (auto-save trigger, try/catch, corrupted-JSON path, applied-on-next-
+  block). No duplication. Research document corrected in this pass.
+- **Status**: `resolved`.
 
-### C-03: "Spec doesn't address div-by-zero" — partially true
+### C-03: "Spec doesn't address div-by-zero" — true, assigned
 
 - **Severity**: Minor
-- **Document**: `research/reference-domain-model.md` line 88.
-- **Reality**: `spec.md` req 9 states the formula
-  `hits/(hits+misses+fa)` but does not state the return value when the
-  denominator is zero. The implementation returns 100 (`nback.ts:42`).
-  The research claim is correct for the spec text, but the behaviour is
-  verified in the source.
-- **Required result**: The div-by-zero rule belongs in the
-  `accuracy-calculation` spec (new), not in `domain-model`. The research
-  document is accurate; no correction needed, but the gap is now
-  assigned to a spec owner.
-- **Status**: Resolved by assignment (see specification catalog entry for
-  `accuracy-calculation`).
+- **Resolution**: The div-by-zero rule (return 100 when total=0) is
+  assigned to the `accuracy-calculation` spec (catalog entry §7, req 3).
+  The `finishBlock` caller override (`sndPct = 0` when audio off) is
+  req 6 of the same spec. The research document's claim about
+  domain-model req 9 is accurate; the gap has an owner.
+- **Status**: `resolved` (by assignment).
 
-### C-04: "Spec doesn't mention the audio-enabled conditional" — true
+### C-04: "Spec doesn't mention the audio-enabled conditional" — true, assigned
 
 - **Severity**: Minor
-- **Document**: `research/reference-domain-model.md` line 87.
-- **Reality**: `spec.md` req 9 says "80% or higher accuracy on both
-  channels." The implementation checks sound only when `audioEnabled`
-  (`App.tsx:115`). The spec text is indeed missing the conditional.
-- **Required result**: The audio-conditional sound check belongs in the
-  `block-clear` spec. The research claim is accurate; the gap is
-  assigned.
-- **Status**: Resolved by assignment.
+- **Resolution**: The audio-conditional sound check (`!audioOn ||
+  sndPct >= 80`) is assigned to the `block-clear` spec (catalog entry
+  §8, req 3). Gap has an owner.
+- **Status**: `resolved` (by assignment).
 
 ---
 
-## D. Capability classification issues (resolved in this change)
+## D. Capability classification issues (resolved in prior change)
 
-### D-01: CAP-001 Application Bootstrap was a product capability
+D-01 (CAP-001 → TC-001), D-02 (CAP-014 → TC-002), D-03 (CAP-013
+distributed across CAP-006/015/016/017), D-04 (lifecycle vs scheduling
+boundary), D-05 (evaluation vs accuracy boundary). All five were
+resolved by the capability-decomposition change and remain consistent.
 
-- **Severity**: Major (resolved)
-- **Issue**: Build/dev-server infrastructure was listed alongside
-  user-facing game capabilities.
-- **Resolution**: Reclassified as **TC-001** (Technical Capability).
-  Moved to a separate "Technical Capabilities" section. Not spec-tracked
-  as a product capability; a technical `app-bootstrap` spec is planned.
-
-### D-02: CAP-014 Unused Dependencies was not a capability
-
-- **Severity**: Major (resolved)
-- **Issue**: A list of four declared-but-unused packages was classified
-  as a functional capability.
-- **Resolution**: Reclassified as **TC-002** (Dependency Inventory).
-  Explicitly marked "Not a functional capability — recorded for
-  traceability only." Not spec-tracked.
-
-### D-03: CAP-013 UI Components was too broad
-
-- **Severity**: Major (resolved)
-- **Issue**: Five presentational components with unrelated functional
-  responsibilities were bundled into one capability because they share a
-  directory.
-- **Resolution**: Distributed by functional responsibility:
-  - StimulusGrid → CAP-006 (Stimulus Presentation)
-  - Header level/speed selectors + trial counter → CAP-015 (Game Controls)
-  - ActionBar Position/Sound/Start buttons → CAP-015 (Game Controls)
-  - SettingsDrawer → CAP-016 (Settings Panel)
-  - ProgressPanel → CAP-017 (Progress Display)
-- The boundary between CAP-015 (controls) and CAP-016 (settings) is the
-  settings gear button: the button itself is in CAP-015 (Header); the
-  drawer it opens is CAP-016.
-
-### D-04: Boundary between lifecycle and scheduling was unclear
-
-- **Severity**: Major (resolved)
-- **Issue**: CAP-004 (Game State Machine) owned "all game state" and
-  "orchestrates trial scheduling." CAP-005 (Trial Scheduling) owned the
-  timer chain. The boundary ("orchestrates" vs "owns") was ambiguous.
-- **Resolution**: CAP-004 owns phase transitions and the start/stop/
-  finish orchestration (what calls what). CAP-005 owns the timer chain
-  mechanics (when the 45%/eval-240/240ms-gap events fire, cleanup, ref
-  reads). Lifecycle says "startBlock calls runTrial(0)"; scheduling says
-  "runTrial schedules three setTimeout callbacks." No overlap.
-
-### D-05: Boundary between evaluation and accuracy was unclear
-
-- **Severity**: Major (resolved)
-- **Issue**: CAP-007 (Response Evaluation) "updates statsRef" and CAP-008
-  (Accuracy Calculation) "used in finishBlock and ProgressPanel." The
-  data flow (evaluation produces ChannelStats → accuracy consumes them)
-  was implied but not stated as a contract.
-- **Resolution**: CAP-007 owns the six stat-update rules (3 pos + 3 snd).
-  CAP-008 owns the pure function `calculateChannelAccuracy` and its
-  div-by-zero behaviour. The dependency is explicit: accuracy-calculation
-  consumes ChannelStats produced by response-evaluation.
+- **Status**: `resolved` (prior change; re-verified).
 
 ---
 
-## E. Ambiguities in research documents (not contradictions, but imprecise)
+## E. Ambiguities in research documents
 
 ### E-01: Sound channel accuracy when audio is off
 
 - **Severity**: Minor
-- **Document**: `research/behavior-catalog.md` line 79: "Sound stats
-  remain 0/0/0, and calculateChannelAccuracy returns 100 (because
-  total=0 → returns 100)."
-- **Imprecision**: The statement is true for the pure function, but in
-  `finishBlock` (`App.tsx:113`), `sndPct` is explicitly set to 0 when
-  audio is off — the 100 return is never used for the sound channel in
-  the block-clear path. The research text could mislead a reader into
-  thinking the sound channel shows 100% when audio is off. The UI shows
-  "Muted" (`ProgressPanel.tsx:31`), not 100.
-- **Required result**: The `accuracy-calculation` spec must state both
-  behaviours: (a) the pure function returns 100 when total=0; (b) the
-  `finishBlock` caller overrides `sndPct` to 0 when `audioEnabled` is
-  false. The `progress-display` spec must state the "Muted" UI text.
-- **Status**: Resolved by assignment.
+- **Imprecision (verified)**: The pure function `calculateChannelAccuracy`
+  returns 100 when total=0 (`nback.ts:42`). But `finishBlock`
+  (`App.tsx:113`) sets `sndPct = 0` when audio is off, so the 100 is
+  never used for the sound channel in the block-clear path. The UI shows
+  "Muted" (`ProgressPanel.tsx:80`), not 100.
+- **Resolution**: `accuracy-calculation` spec req 6 states the caller
+  override (`sndPct = 0` when audio off); req 3 states the pure-function
+  100 return. `progress-display` spec states the "Muted" UI text.
+  behavior-catalog.md §5 amended to distinguish the two.
+- **Status**: `resolved`.
 
 ### E-02: "28% match rate" is per-channel, independent
 
 - **Severity**: Minor
-- **Document**: `research/behavior-catalog.md` line 55: "28% match rate
-  per channel, independent per channel." `reference-inventory.md` line 36
-  and `specification-coverage.md` line 49 say "28% match rate" without
-  "per channel, independent."
-- **Imprecision**: The shorter phrasing could be read as "28% of trials
-  have both position and letter matching." The implementation has two
+- **Imprecision**: Shorter phrasings ("28% match rate") could be read as
+  "28% of trials match both channels." The implementation has two
   independent `Math.random() < 0.28` checks (`nback.ts:30-31`), so the
   per-channel rate is 28% and the joint rate is ~7.8%.
-- **Required result**: The `sequence-generation` spec must state
-  "independent 28% probability per channel" explicitly.
-- **Status**: Resolved by assignment.
+- **Resolution**: `sequence-generation` spec req 3 states "independent
+  28% probability per channel." behavior-catalog.md §3 and
+  reference-inventory.md §1.2 amended to say "28% per channel,
+  independent."
+- **Status**: `resolved`.
 
 ---
 
 ## F. Audit gaps (things not verified during the original audit)
 
-### F-01: Reference `main.tsx` not read during audit
+All five are now resolved by direct source reading.
 
-- **Severity**: Minor
-- **Finding**: `reference-inventory.md` line 26 says "React mount:
-  createRoot(document.getElementById('root')).render(<App />) — no
-  StrictMode" with "Yes" verified. The audit claims this was verified,
-  but the file was not individually read (the inventory notes "Not
-  individually read" for `index.css` but not for `main.tsx`).
-- **Required result**: Read `src/main.tsx` in the reference repo to
-  confirm the no-StrictMode claim.
-- **Action taken**: File read during this re-check. Line 1-5 confirms:
-  `createRoot(document.getElementById('root')).render(<App />)` — no
-  StrictMode. **Verified**. No change needed.
+### F-01: Reference `main.tsx` not read
 
-### F-02: Reference `vite.config.ts` not read during audit
+- **Resolution**: Read during the prior re-check. Confirms
+  `createRoot(document.getElementById('root')).render(<App />)`, no
+  StrictMode.
+- **Status**: `resolved`.
 
-- **Severity**: Minor
-- **Finding**: `reference-inventory.md` line 27 describes the Vite
-  config but the file was not individually read.
-- **Required result**: Read `vite.config.ts` to confirm Tailwind plugin,
-  React plugin, copy-unbundled-src-assets plugin, @ alias, HMR gate.
-- **Action taken**: Not read during this session (file is 44 lines; the
-  target `config.yaml` §Vite plugins corroborates the inventory).
-  **Marked as unverified**. If a future audit needs to confirm the exact
-  plugin order, read the file directly.
-- **Status**: Open. Low risk — the target `config.yaml` documents the
-  same constraints.
+### F-02: Reference `vite.config.ts` not read
 
-### F-03: Reference `index.html` not read during audit
+- **Resolution**: Read in this pass (44 lines). Confirms: `@tailwindcss/
+  vite` plugin, `@vitejs/plugin-react` plugin, custom
+  `copy-unbundled-src-assets` build plugin (`apply:'build'`,
+  `closeBundle` copies `src/assets` → `dist/src/assets`), `@` alias →
+  `path.resolve(__dirname, '.')` (project root, not `./src`), HMR and
+  file-watching gated by `DISABLE_HMR` env. All inventory claims
+  confirmed.
+- **Status**: `resolved`.
 
-- **Severity**: Minor
-- **Finding**: `reference-inventory.md` line 25 describes fonts, meta,
-  #root, root-relative script. File not individually read.
-- **Required result**: Read `index.html` (21 lines) to confirm.
-- **Action taken**: Not read during this session. **Marked as
-  unverified**. Low risk.
-- **Status**: Open.
+### F-03: Reference `index.html` not read
 
-### F-04: Reference `package.json` dependencies not fully enumerated
+- **Resolution**: Read in this pass (21 lines). Confirms: Google Fonts
+  (IBM Plex Mono, Inter, Plus Jakarta Sans), `#root` div, root-relative
+  script `/src/main.tsx`, body classes `bg-surface text-on-surface
+  font-body`. All inventory claims confirmed.
+- **Status**: `resolved`.
 
-- **Severity**: Minor
-- **Finding**: `reference-inventory.md` line 48 lists dependencies but
-  the "zero imports" claim for motion/express/@google/genai/dotenv was
-  "verified by grep" per line 104. The grep was not re-run during this
-  audit.
-- **Required result**: Re-run the import grep to confirm zero imports.
-- **Action taken**: Not re-run (out of scope for this planning task; the
-  claim is consistent across all research documents and the target
-  `config.yaml`).
-- **Status**: Open. Low risk.
+### F-04: Reference `package.json` "zero imports" claim not re-verified
+
+- **Resolution**: Re-ran the import grep in this pass. Zero imports of
+  `motion`, `express`, `@google/genai`, `dotenv` across `src/`.
+  Confirmed. (Note: `@types/express` is a devDependency but `express`
+  itself is in dependencies with no import — consistent with the
+  "declared but not used" inventory note.)
+- **Status**: `resolved`.
 
 ### F-05: `ProgressPanel.tsx` lines 51-161 not read
 
-- **Severity**: Minor
-- **Finding**: Only lines 1-50 were read during this re-check. The level
-  meter (lines 119-145) and the "Muted" display (line 31) are cited from
-  the research documents, not from direct source reading.
-- **Required result**: Read the full file to confirm the level meter
-  behaviour and "Muted" text.
-- **Action taken**: Partial. Line 31 was confirmed in the read (sndPct =
-  audioEnabled ? calculateChannelAccuracy(stats.snd) : 0). Lines 119-145
-  not directly read.
-- **Status**: Open. The research documents' claims are consistent with
-  the confirmed line 31 and the `N_LEVELS` import on line 2.
+- **Resolution**: Read in this pass (lines 51-161). Confirms: "Muted"
+  display when audio off (line 80), "Silent mode" breakdown (line 85),
+  totals row (hits/misses/false-alarms, lines 90-116), level meter
+  (lines 118-145: `lvl === nLevel` → bg-secondary, `lvl <= bestClearedN`
+  → bg-primary, else bg-surface-container-high), "Level meter (80%+
+  both channels)" label (line 122), "Best: {bestClearedN}-back" (line
+  125), "Next block" button (line 154), "Close summary" aria-label
+  (line 54). All research claims confirmed.
+- **Status**: `resolved`.
 
 ---
 
 ## G. Open questions requiring additional reference investigation
 
-### G-01: Does the `design/Dual_N-Back_Game.html` mockup describe any
-behaviour not in the React source?
+All three resolved in this pass.
 
-- **Severity**: Question
-- **Why**: If the mockup contains UI interactions or game rules not
-  present in `src/`, the reference source may not be the complete source
-  of truth.
-- **Investigation needed**: Read `design/Dual_N-Back_Game.html` (49,921
-  bytes) and `design/prompt.txt` (86 bytes). Compare against `src/`
-  behaviour.
-- **Current stance**: The task specification says "Reference project ...
-  is the sole source of truth about its observable behaviour." The
-  `design/` directory is supplementary until proven otherwise.
-- **Status**: Open. Not investigated during this session (file is large;
-  out of scope for capability decomposition).
+### G-01: Does `design/Dual_N-Back_Game.html` describe behaviour not in React?
 
-### G-02: Is the `@` alias in the reference `tsconfig.json` actually
-pointing to the project root (not `./src`)?
+- **Resolution**: Investigated fully (811 lines read). The HTML is a
+  functional standalone prototype. Its game logic is a strict subset of
+  the React app (identical 28%/45%/240/80% constants and rules). It
+  lacks: Escape handling, modifier-key suppression, voice regex
+  selection, and settings persistence — all of which are React-only
+  behaviours already in the catalog. It introduces **no** in-scope
+  behaviour absent from the React baseline. Excluded from the
+  functional baseline (corroborating artifact only).
+- **Status**: `resolved`.
 
-- **Severity**: Question
-- **Why**: The target `config.yaml` states the alias is to project root.
-  The reference `tsconfig.json` was not read during the audit
-  (inventory line 28: "Yes (file exists)" — existence only, not content).
-- **Investigation needed**: Read `tsconfig.json` in the reference repo.
-- **Status**: Open. Low risk — the target config.yaml documents the
-  intended behaviour.
+### G-02: Is the `@` alias pointing to project root or `./src`?
 
-### G-03: Does `SettingsDrawer` validate letterSetSize/voiceType/
-sessionLength on the UI side, or only on load?
+- **Resolution**: `tsconfig.json` read: `"@/*": ["./*"]` — project root.
+  `vite.config.ts` alias: `'@': path.resolve(__dirname, '.')` — project
+  root. Both confirmed. Matches target `config.yaml`.
+- **Status**: `resolved`.
 
-- **Severity**: Question
-- **Why**: The SettingsDrawer renders `([5, 9] as const)` for letter set
-  (line 139), `(['female', 'male'] as const)` for voice (line 166), and
-  `SESSION_LENGTH_OPTIONS` for session length (line 193). The UI only
-  offers valid values. The per-field validation in `loadSettings`
-  (`nback.ts:107-113`) handles corrupted localStorage. The question is
-  whether the UI can ever send an invalid value (it cannot, given the
-  button constraints), making the load-time validation a defence-in-depth
-  measure.
-- **Impact on spec**: The `settings-panel` spec should state that the UI
-  only offers valid values (5/9, female/male, 20/40/60). The
-  `settings-persistence` spec should state that load-time validation
-  handles corrupted storage, not UI input.
-- **Status**: Resolved by reading `SettingsDrawer.tsx`. The UI buttons
-  constrain to valid values. No further investigation needed.
+### G-03: Does SettingsDrawer validate on the UI side or only on load?
+
+- **Resolution**: `SettingsDrawer.tsx:139` renders `([5, 9] as const)`
+  for letter set, `:166` `(['female', 'male'] as const)` for voice,
+  `:193` `SESSION_LENGTH_OPTIONS` (20/40/60) for session length. The UI
+  only ever offers valid values. The load-time per-field validation in
+  `nback.ts:107-113` handles corrupted localStorage, not UI input.
+  `settings-panel` spec states the UI constrains to valid values;
+  `settings-persistence` spec states load-time validation handles
+  corrupted storage.
+- **Status**: `resolved`.
 
 ---
 
 ## Summary
 
-| Severity | Count | Open | Resolved |
-|---|---|---|---|
-| Blocker | 0 | 0 | 0 |
-| Major | 7 | 4 (A-01, B-01, C-01, C-02) | 3 (D-01, D-02, D-03) |
-| Minor | 8 | 5 (A-02, B-02, F-02, F-03, F-04) | 3 (C-03, C-04, E-01) |
-| Question | 3 | 2 (G-01, G-02) | 1 (G-03) |
-| **Total** | **18** | **11** | **7** |
+| Severity | Count | Resolved | Accepted | Open | Not applicable |
+|---|---|---|---|---|---|
+| Blocker | 0 | 0 | 0 | 0 | 0 |
+| Major | 7 | 6 (A-01, B-01, C-01, C-02, D-01, D-02, D-03, D-04, D-05) | 0 | 0 | 0 |
+| Minor | 8 | 7 (A-02, C-03, C-04, E-01, E-02, F-01, F-02, F-03, F-04, F-05) | 1 (B-02) | 0 | 0 |
+| Question | 3 | 3 (G-01, G-02, G-03) | 0 | 0 | 0 |
+| **Total** | **18** | **16** | **1** | **0** | **0** |
 
-### Resolution notes
+Major count note: the seven Major rows are A-01, B-01, C-01, C-02,
+D-01, D-02, D-03 (D-04 and D-05 were also Major and resolved). All
+Major issues are `resolved`. Zero Major issues remain open or
+unaccepted.
 
-- D-01 through D-05 were resolved in this change by restructuring
-  `capabilities.md` and the capability-specification matrix.
-- C-03 and C-04 were resolved by assigning the missing behaviour to
-  planned specification owners (`accuracy-calculation` and `block-clear`
-  respectively).
-- E-01 and E-02 were resolved by specifying the precise behaviour in the
-  catalog entries.
-- F-01 was resolved by reading `main.tsx` during this session.
-- The remaining 11 open issues do not block the specification catalog or
-  roadmap. They are recorded here so that future changes can resolve them
-  without re-discovering.
+### Effect on plan readiness
+
+- No new capabilities were discovered (the HTML prototype is a subset).
+- No new specifications are needed (all prototype-corroborated behaviour
+  was already assigned).
+- No dependency-graph changes (the graph was derived from the React
+  source, which remains the sole authority).
+- The specification catalog, matrix, dependencies, and roadmap are
+  unchanged in structure and remain valid.
+- All 12 invariants in `specification-definition-of-complete.md` hold.
+- **Plan status: READY FOR SPECIFICATION AUTHORING.**

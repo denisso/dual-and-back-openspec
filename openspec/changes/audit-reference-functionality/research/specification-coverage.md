@@ -147,11 +147,11 @@ lifecycle, UI, audio, and edge-case domains are unspecified.
 
 **Conflicting**: 0. No requirement contradicts the source.
 
-### README Discrepancy
+### README Discrepancy (resolved in closure pass)
 
 | Item | README | Source | Status |
 |---|---|---|---|
-| `design/` directory | Documented in README §Project Structure | Absent from repo | **Conflict** — README claims it exists |
+| `design/` directory | Documented in README §Project Structure | Exists at `dual-and-back-stitch/design/Dual_N-Back_Game.html` + `prompt.txt` | **Resolved** — the earlier "Absent from repo" claim was wrong (audit issue A-01). The HTML is a functional vanilla-JS prototype whose game logic is a strict behavioural subset of the React `src/`; it is a corroborating artifact, excluded from the functional baseline. See `audit-closure-report.md` §2. |
 
 ## 4. Traceability
 

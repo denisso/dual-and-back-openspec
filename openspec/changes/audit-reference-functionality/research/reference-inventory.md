@@ -14,7 +14,12 @@ The OpenSpec workspace root (`../openspec/`) contains only the OpenSpec data
 `src/` — that scaffold is the *target* project, not the reference. All
 findings below are from the reference `../app/` source.
 
-Unresolved questions: none. All reference source modules were inspected.
+Unresolved questions: 0 (all previously open questions G-01, G-02, G-03
+were resolved in the audit-closure pass of 2026-12-22 by direct source
+reading; see `audit-issues.md`). All reference source modules listed in
+§1.2 were inspected. `vite.config.ts`, `index.html`, and the full
+`ProgressPanel.tsx` were additionally read during the closure pass to
+close audit-gap issues F-02, F-03, F-05.
 
 ## 1. Project Structure
 
@@ -52,16 +57,36 @@ Unresolved questions: none. All reference source modules were inspected.
 
 ### 1.4 Design Directory
 
-The README (line 55) documents a `design/` directory containing an HTML mockup
-and prompt. **This directory does not exist** in the reference repository.
-This is a README-vs-repo discrepancy.
+The README (line 55) documents a `design/` directory containing an HTML
+mockup and prompt. **This directory exists** in the reference repository
+(`dual-and-back-stitch/design/`). Contents:
+
+| File | Size | Role |
+|---|---|---|
+| `design/Dual_N-Back_Game.html` | 49,921 bytes (811 lines) | Standalone functional prototype (vanilla JS, no React). Contains full inline game logic: `generateSequence` (28% independent per-channel match), `evaluateTrial`, `runTrial` (45% active / eval at interval-240 / 240ms gap), `finishBlock` (80% audio-conditional threshold, bestN update), `speakLetter` (rate 1.05, pitch 0.78/1.18), keyboard A/L, settings toggles, `dualNBackBestN` localStorage. |
+| `design/prompt.txt` | 86 bytes | "Build me an app with screens that look like this. You can hotlink images from the html" — indicates the HTML was the visual/functional reference used to produce the React app. |
+
+The HTML markup carries `data-stitch-original-src` and `data-component-id`
+attributes, evidence that a code-generation tool ("stitch") reimplemented
+this prototype as the React components in `src/`.
+
+**Source-of-truth role**: The React `src/` is the sole source of truth
+for the clone scope. The HTML prototype is a supplementary corroborating
+artifact. Its game logic is a strict behavioural subset of the React app
+(it omits Escape handling, modifier-key suppression, voice regex
+selection, and settings persistence). It introduces no in-scope behaviour
+absent from the React baseline, so it is **excluded from the functional
+baseline** and adds no requirements to the specification catalog.
+Verified during the audit-closure pass; recorded as audit issue A-01
+(resolved).
 
 ### 1.5 Files NOT Found (confirmed absent)
 
 - `../app/src/App.css` — no per-component CSS file; all styling is Tailwind.
 - `../app/src/assets/` — no assets directory in the reference (the root
   scaffold has one, the reference does not).
-- `../app/design/` — documented in README but absent.
+- `../app/design/` — exists (see §1.4). Not absent; the earlier "absent"
+  claim was corrected in the audit-closure pass.
 
 ## 2. Architectural Responsibilities
 
@@ -102,5 +127,26 @@ OpenSpec context description.
 | `dotenv` | Listed in package.json; **not imported** in any source file | Yes (package only) |
 
 Note: `motion`, `express`, `@google/genai`, and `dotenv` are declared as
-dependencies but have zero imports in the source tree. They are available for
-future use but not active.
+dependencies but have zero imports in the source tree (re-verified by grep
+during the audit-closure pass; see audit issue F-04, resolved). They are
+available for future use but not active.
+
+### 1.6 Read coverage (audit-closure pass, 2026-12-22)
+
+All five presentational components were read in full during the closure
+pass to close audit-gap F-05 and Stage 3 of the closure task:
+
+| Component | Lines read | Status |
+|---|---|---|
+| `Header.tsx` | 1-117 (full) | Fully researched |
+| `ActionBar.tsx` | 1-119 (full) | Fully researched |
+| `StimulusGrid.tsx` | 1-76 (full) | Fully researched |
+| `SettingsDrawer.tsx` | 1-221 (full) | Fully researched |
+| `ProgressPanel.tsx` | 1-161 (full; lines 51-161 read in closure pass) | Fully researched |
+
+Additional files read in the closure pass to close F-02/F-03/F-04/G-02:
+`vite.config.ts` (44 lines, full), `index.html` (21 lines, full),
+`tsconfig.json` (28 lines, full), `src/index.css` (71 lines — `@theme`
+token definitions only, no game-behaviour rules), and the
+`design/Dual_N-Back_Game.html` prototype (811 lines, full). The import
+grep for the four unused dependencies was re-run (zero imports confirmed).
