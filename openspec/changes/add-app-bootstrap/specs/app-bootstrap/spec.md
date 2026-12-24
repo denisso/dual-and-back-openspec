@@ -118,7 +118,7 @@ and the title `Dual N-Back`. It SHALL load the Google Fonts IBM Plex Mono
 to `fonts.googleapis.com` and `fonts.gstatic.com` (crossorigin). The body
 SHALL contain a single `<div id="root"></div>` mount node and a root-relative
 module script `src="/src/main.tsx"`. The body SHALL carry the classes
-`bg-surface text-on-surface font-body antialiased` plus selection styles.
+`bg-surface text-on-surface font-body antialiased selection:bg-surface-variant selection:text-on-surface`.
 
 #### Scenario: Root mount node present
 - **WHEN** `index.html` is parsed
@@ -159,15 +159,16 @@ app-bootstrap §6.
 ### Requirement: TypeScript configuration
 
 The system SHALL use a `tsconfig.json` whose compiler options include
-`target: "ES2022"`, `module: "ESNext"`, `moduleResolution: "bundler"`,
-`jsx: "react-jsx"`, `isolatedModules: true`, `noEmit: true`, `allowJs: true`,
+`target: "ES2022"`, `lib: ["ES2022", "DOM", "DOM.Iterable"]`, `module:
+"ESNext"`, `moduleResolution: "bundler"`, `jsx: "react-jsx"`,
+`isolatedModules: true`, `noEmit: true`, `allowJs: true`,
 `allowImportingTsExtensions: true`, `moduleDetection: "force"`,
 `skipLibCheck: true`, `types: ["vite/client"]`, and `paths: {"@/*": ["./*"]}`.
-Two confirmed repository quirks SHALL be preserved exactly as configured
-and SHALL NOT be "fixed" as technical debt: `experimentalDecorators: true`
-and `useDefineForClassFields: false`. No `baseUrl` SHALL be set. The build
-SHALL rely on Vite/esbuild for transpilation (`noEmit: true`), and `tsc
---noEmit` SHALL be the lint command.
+The top-level `exclude` array SHALL be `["dist"]`. Two confirmed repository
+quirks SHALL be preserved exactly as configured and SHALL NOT be "fixed" as
+technical debt: `experimentalDecorators: true` and `useDefineForClassFields:
+false`. No `baseUrl` SHALL be set. The build SHALL rely on Vite/esbuild for
+transpilation (`noEmit: true`), and `tsc --noEmit` SHALL be the lint command.
 
 #### Scenario: Decorator options preserved
 - **WHEN** `tsconfig.json` is read
