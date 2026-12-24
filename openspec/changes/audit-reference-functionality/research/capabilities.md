@@ -32,7 +32,7 @@ definitions. This file provides the registry summary and cross-references.
 
 | ID | Name | Purpose (short) | Spec | Coverage |
 |---|---|---|---|---|
-| TC-001 | Application Bootstrap | Vite + Tailwind + asset copy + fonts + HMR gate | `app-bootstrap` (planned, technical) | Missing |
+| TC-001 | Application Bootstrap | Vite + Tailwind + asset copy + fonts + HMR gate | `app-bootstrap` (spec created by `add-app-bootstrap` change) | Covered (8 reqs) |
 | TC-002 | Dependency Inventory | Declared dependencies and usage status | Not spec-tracked | Not applicable |
 
 ## Reclassification notes

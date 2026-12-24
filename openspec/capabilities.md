@@ -471,8 +471,13 @@ functionality).
   `src/main.tsx:1-5`; `package.json:1-36`; `tsconfig.json`.
 - **Related research**: `research/reference-inventory.md` §1.1,
   `research/specification-coverage.md` §2.1.
-- **Related OpenSpec specifications**: `app-bootstrap` (planned, technical).
-- **Specification coverage**: **Missing** — no spec covers bootstrap.
+- **Related OpenSpec specifications**: `app-bootstrap` (created by the
+  `add-app-bootstrap` change; 8 requirements covering the 8 catalog areas).
+- **Specification coverage**: **Covered** — technical spec exists with all
+  8 catalog areas (build toolchain, asset copy, path alias, HMR, HTML
+  entry point, React mounting, TypeScript configuration, development
+  server); each requirement cites verified reference source file:line
+  ranges. `domain-model` is a peer; no overlap.
 
 ---
 
@@ -521,16 +526,16 @@ functionality).
 | CAP-015 Game Controls | Product | Missing | Implemented (reference) |
 | CAP-016 Settings Panel | Product | Missing | Implemented (reference) |
 | CAP-017 Progress Display | Product | Missing | Implemented (reference) |
-| TC-001 Application Bootstrap | Technical | Missing | Implemented (reference) |
+| TC-001 Application Bootstrap | Technical | Covered (app-bootstrap spec, 8 reqs) | Implemented (reference) |
 | TC-002 Dependency Inventory | Technical | Not applicable | Declared, not implemented (4 unused deps) |
 
 **Total Product Capabilities**: 14.
 **Total Technical Capabilities**: 2.
-**Fully spec-covered**: 1 (CAP-002 domain-model, 10/10 requirements verified).
+**Fully spec-covered**: 1 product (CAP-002 domain-model, 10/10 requirements verified) + 1 technical (TC-001 app-bootstrap, 8/8 catalog areas drafted; sources verified in the audit-closure and add-app-bootstrap passes).
 **Partially covered**: 5 (CAP-006, CAP-007, CAP-008, CAP-009, CAP-010 — each
 has some domain-model requirements but misses implementation details).
 **No spec coverage**: 8 product capabilities (CAP-003, CAP-004, CAP-005,
-CAP-011, CAP-012, CAP-015, CAP-016, CAP-017) + 1 technical (TC-001).
+CAP-011, CAP-012, CAP-015, CAP-016, CAP-017). TC-001 is no longer in this list (its `app-bootstrap` spec now exists).
 
 All 14 product capabilities have source evidence in `../dual-and-back-stitch/src/`.
 The target OpenSpec workspace `src/` (Vite template) does not implement any of

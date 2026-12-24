@@ -18,7 +18,8 @@ begin until all specifications are complete and mutually consistent.
    speakLetter, cancelSpeech, load/save functions) belong to their owning
    capability specs and should NOT be added here.
 2. `app-bootstrap` — technical spec for Vite + Tailwind + asset copy +
-   fonts + HMR gate.
+   fonts + HMR gate. **Created** by the `add-app-bootstrap` change (8
+   requirements across the 8 catalog areas; sources verified).
 
 **Reason for order**: Every other specification references types or
 constants from `domain-model`. `app-bootstrap` has no dependencies and can
@@ -31,8 +32,12 @@ specs.
 - `domain-model`: All 10 existing requirements remain verified; the 13
   missing entities are explicitly assigned to their owning specs (documented
   in the capability-specification matrix); no orphaned entities remain.
-- `app-bootstrap`: All 8 build/mount requirements specified; every
-  requirement traces to `vite.config.ts`, `index.html`, or `main.tsx`.
+- `app-bootstrap`: All 8 catalog areas specified (build toolchain, asset
+  copy, path alias, HMR, HTML entry point, React mounting, TypeScript
+  configuration, development server); every requirement traces to a
+  verified reference source (`vite.config.ts`, `index.html`, `src/main.tsx`,
+  `package.json`, `tsconfig.json`). Change `add-app-bootstrap` created;
+  spec lives at `openspec/specs/app-bootstrap/spec.md`.
 
 ---
 
@@ -198,7 +203,8 @@ for reference).
 | 4 | `game-controls`, `settings-panel`, `progress-display`, `keyboard-input` | 4 | Phase 3 | UI references domain contracts, does not redefine them |
 | 5 | Consistency audit (no new specs) | 0 | Phase 4 | Cross-spec verification before implementation |
 
-**Total specifications created**: 14 new + 1 existing = 15.
+**Total specifications to create**: 13 remaining new + 1 existing + 1
+created (`app-bootstrap` via the `add-app-bootstrap` change) = 15.
 **Implementation begins**: Only after Phase 5 completion criteria are met.
 
 ---

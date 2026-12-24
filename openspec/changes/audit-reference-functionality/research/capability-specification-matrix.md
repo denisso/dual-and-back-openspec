@@ -29,7 +29,7 @@ without at least one capability.
 
 | Capability | Name | Owning specification | Existing spec? | Parts already covered | Parts not yet described | Action required |
 |---|---|---|---|---|---|---|
-| TC-001 | Application Bootstrap | `app-bootstrap` | No | — | Entire capability | Create new technical spec |
+| TC-001 | Application Bootstrap | `app-bootstrap` | Yes (`add-app-bootstrap` change created the spec; 8 reqs) | All 8 catalog areas (build toolchain, asset copy, path alias, HMR, HTML entry point, React mounting, TypeScript configuration, development server) | None (all areas enumerated with source citations) | Created; no action remaining |
 | TC-002 | Dependency Inventory | Not spec-tracked | — | — | — | Record in technical inventory only; no spec |
 
 ## Notes on multi-capability specifications
@@ -63,7 +63,8 @@ capability has exactly one owning specification. This is deliberate:
    existing spec directory. TC-002 is not spec-tracked by design (inventory
    only).
 2. **Every planned specification is tied to at least one capability**: Yes.
-   All 14 planned specs list their capabilities explicitly.
+   All 13 remaining planned specs list their capabilities explicitly; the
+   created `app-bootstrap` spec is tied to TC-001.
 3. **No requirement is without an owner**: The 68 behaviours catalogued in
    `specification-coverage.md` are distributed:
    - 10 domain-model requirements → `domain-model` spec (existing).
@@ -71,9 +72,11 @@ capability has exactly one owning specification. This is deliberate:
      (see mapping below).
    - 8 incomplete behaviours → the missing parts are assigned to the
      planned specs that own them.
-4. **All existing specifications are accounted for**: `domain-model` is the
-   only existing spec. It is listed as the owner of CAP-002 and is
-   cross-referenced by 5 other specs for type/constant dependencies.
+4. **All existing specifications are accounted for**: `domain-model` and
+   `app-bootstrap` are the existing/created specs. `domain-model` is the
+   owner of CAP-002 and is cross-referenced by 5 other specs for
+   type/constant dependencies. `app-bootstrap` is the owner of TC-001 and
+   is a dependency-free foundation (Tier 1, no internal spec deps).
 
 ## Missing-behaviour → specification mapping
 

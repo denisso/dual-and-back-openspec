@@ -701,21 +701,21 @@ No full specification text is written here — only the creation plan.
 | # | Spec directory | Type | Capabilities | Status |
 |---|---|---|---|---|
 | 1 | `domain-model/` | Product | CAP-002 | Existing (10 reqs verified) |
-| 2 | `sequence-generation/` | Product | CAP-003 | Planned |
-| 3 | `game-lifecycle/` | Product | CAP-004 | Planned |
-| 4 | `trial-scheduling/` | Product | CAP-005 | Planned |
-| 5 | `stimulus-presentation/` | Product | CAP-006 | Planned |
-| 6 | `response-evaluation/` | Product | CAP-007 | Planned |
-| 7 | `accuracy-calculation/` | Product | CAP-008 | Planned |
-| 8 | `block-clear/` | Product | CAP-009 | Planned |
-| 9 | `settings-persistence/` | Product | CAP-010 | Planned |
-| 10 | `audio-engine/` | Product | CAP-011 | Planned |
-| 11 | `keyboard-input/` | Product | CAP-012 | Planned |
-| 12 | `game-controls/` | Product | CAP-015 | Planned |
-| 13 | `settings-panel/` | Product | CAP-016 | Planned |
-| 14 | `progress-display/` | Product | CAP-017 | Planned |
-| 15 | `app-bootstrap/` | Technical | TC-001 | Planned |
+| 2 | `app-bootstrap/` | Technical | TC-001 | Created (`add-app-bootstrap` change; 8 reqs, source-verified) |
+| 3 | `sequence-generation/` | Product | CAP-003 | Planned |
+| 4 | `game-lifecycle/` | Product | CAP-004 | Planned |
+| 5 | `trial-scheduling/` | Product | CAP-005 | Planned |
+| 6 | `stimulus-presentation/` | Product | CAP-006 | Planned |
+| 7 | `response-evaluation/` | Product | CAP-007 | Planned |
+| 8 | `accuracy-calculation/` | Product | CAP-008 | Planned |
+| 9 | `block-clear/` | Product | CAP-009 | Planned |
+| 10 | `settings-persistence/` | Product | CAP-010 | Planned |
+| 11 | `audio-engine/` | Product | CAP-011 | Planned |
+| 12 | `keyboard-input/` | Product | CAP-012 | Planned |
+| 13 | `game-controls/` | Product | CAP-015 | Planned |
+| 14 | `settings-panel/` | Product | CAP-016 | Planned |
+| 15 | `progress-display/` | Product | CAP-017 | Planned |
 
-**Total**: 15 specifications (1 existing + 14 planned). 14 product
-capabilities and 1 technical capability have a specification owner.
-TC-002 (Dependency Inventory) is not spec-tracked.
+**Total**: 15 specifications (2 existing/created + 13 planned). 14 product
+capabilities and 1 technical capability (TC-001) have a specification
+owner. TC-002 (Dependency Inventory) is not spec-tracked.
