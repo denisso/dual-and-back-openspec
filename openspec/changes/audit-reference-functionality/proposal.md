@@ -12,8 +12,16 @@ This corrected audit establishes the true evidence-based map.
 
 ## What Changes
 
-- Rework all six research documents in `research/` using the actual
-  reference source at `../app/src/`.
+- Rework the research documents in `research/` (the six core documents
+  corrected in the original audit pass; the set has since grown to 16 —
+  14 produced by the audit/closure passes plus `audit-decision-report.md`
+  and `restructure-plan.md`). Source citations use bare `src/...` paths
+  relative to the reference repository root (the convention of root
+  `openspec/capabilities.md`), not the environment-local `../app/src/`.
+- The 15 permanent research documents move to `openspec/research/` after
+  approval (see `research/restructure-plan.md`, migration table); only
+  decision and planning records (`audit-decision-report.md`,
+  `restructure-plan.md`) stay in the change directory (KEEP IN CHANGE).
 - Create `openspec/capabilities.md` in the target repository with a 14-capability
   functional map.
 - Update proposal, design, and tasks to reflect the corrected scope.

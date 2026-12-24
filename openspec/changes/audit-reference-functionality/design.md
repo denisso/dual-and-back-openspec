@@ -34,6 +34,16 @@ See proposal.md for motivation.
 1. **Research documents live in `research/` inside the change directory.**
    Audit artifacts, not specs.
 
+   Recorded as the phase-1 (audit research) placement decision. Superseded
+   location plan (approval-gated, not executed in this change): the 15
+   permanent research documents move to `openspec/research/`; decision and
+   planning records (`research/audit-decision-report.md`,
+   `research/restructure-plan.md`) stay in the change directory (KEEP IN
+   CHANGE, see the migration table in `research/restructure-plan.md`).
+   Document migration (operation 2) and change archival (operation 3) are
+   separate lifecycle operations; decision 1 describes the historical
+   placement, not the permanent one.
+
 2. **`skip_specs: true`** — no behavior changes.
 
 3. **Evidence format**: every finding cites `app/src/...` file path and line

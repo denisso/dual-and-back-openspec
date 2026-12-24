@@ -91,5 +91,22 @@
 
 ## Workflow follow-up
 
-- Archive the change after the audit documents are reviewed.
-- Verify the archived result.
+- Prepare and approve the restructure plan (`research/restructure-plan.md`):
+  operation 1 — plan preparation and approval. Not a migration, not an
+  archival.
+- Migrate the 15 permanent research documents to `openspec/research/`
+  (operation 2): a separate approval-gated file-level step (`git mv` of the
+  15 documents, path fixes, OBSOLETE marker on `implementation-roadmap.md`,
+  `openspec/research/README.md`). Not executed inside this change without
+  approval.
+- Complete and archive the OpenSpec change (operation 3): requires the
+  OpenSpec CLI, `openspec status --change audit-reference-functionality` and
+  `openspec validate audit-reference-functionality --strict` on the
+  installed version's actual syntax, the pre-archive checks, and a separate
+  explicit user decision. Archive is NOT authorized by this follow-up and
+  must not run before operations 1-2 are approved and done.
+- `skip_specs: true` records that this change carries no delta specs (no
+  `specs/` directory). It is a statement about this change's contents, not
+  an automatic guarantee that archive has no side effects; archive behaviour
+  must be verified on the installed CLI version and by the pre/post archive
+  assertions in the plan.
